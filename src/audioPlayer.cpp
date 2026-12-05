@@ -12,6 +12,8 @@ namespace YOBA {
 	void AudioPlayer::setup() {
 		_buzzer->setup();
 
+		_playSemaphore = xSemaphoreCreateBinary();
+
 		xTaskCreate(
 			[](void* arg) {
 				static_cast<AudioPlayer*>(arg)->onStart();
@@ -25,8 +27,6 @@ namespace YOBA {
 	}
 	
 	void AudioPlayer::onStart() {
-		_playSemaphore = xSemaphoreCreateBinary();
-
 		while (true) {
 			// Waiting for sound
 			if (!_sound)
@@ -37,7 +37,7 @@ namespace YOBA {
 				continue;
 			}
 			else if (esp_timer_get_time() < _playableDeadline) {
-				taskYIELD();
+				vTaskDelay(1);
 				continue;
 			}
 
